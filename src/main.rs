@@ -192,6 +192,7 @@ enum Cell {
     Media(Media),
     Volume(&'static str, String),
     Device(Dev),
+    OutputSwitch(&'static str, String),
 }
 
 // ---------- tooltip ----------
