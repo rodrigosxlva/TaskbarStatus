@@ -1,0 +1,22 @@
+TASKBAR STATUS
+Spotify e bateria do mouse na barra de tarefas
+
+COMO USAR
+1. Deixe o taskbar-status.exe e o taskbar-status.exe.manifest juntos na mesma pasta.
+2. Dê dois cliques no taskbar-status.exe. O widget aparece ao lado do relógio.
+3. Abra o Spotify e toque uma música.
+
+CONTROLES
+- Botões: música anterior, pausar/tocar e próxima.
+- Volume do Spotify: gire a rodinha do mouse sobre o ícone de volume.
+  Segure Shift para mudar de 10 em 10. Clique para silenciar.
+
+INICIAR COM O WINDOWS
+Crie um atalho do .exe e coloque na pasta que abre com Windows + R > shell:startup
+
+FECHAR
+Ctrl + Shift + Esc, procure "taskbar-status" e clique em Finalizar tarefa.
+
+AVISO
+Se o Windows disser "protegeu o computador", clique em "Mais informações" e
+depois em "Executar assim mesmo".
