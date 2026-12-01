@@ -86,20 +86,16 @@ const PKEY_DEVICE_FRIENDLY_NAME: PROPERTYKEY = PROPERTYKEY {
     pid: 14,
 };
 
-#[windows::core::interface("f8679f50-850a-41cf-9c72-430f290290c8")]
-unsafe trait IPolicyConfig: windows::core::IUnknown {
-    fn get_mix_format(&self) -> HRESULT;
-    fn get_device_format(&self) -> HRESULT;
-    fn reset_device_format(&self) -> HRESULT;
-    fn set_device_format(&self) -> HRESULT;
-    fn get_processing_period(&self) -> HRESULT;
-    fn set_processing_period(&self) -> HRESULT;
-    fn get_share_mode(&self) -> HRESULT;
-    fn set_share_mode(&self) -> HRESULT;
-    fn get_property_value(&self) -> HRESULT;
-    fn set_property_value(&self) -> HRESULT;
-    fn set_default_endpoint(&self, device_id: PCWSTR, role: ERole) -> HRESULT;
-    fn set_endpoint_visibility(&self) -> HRESULT;
+unsafe fn set_default_endpoint_raw(device_id: PCWSTR, role: ERole) {
+    let Ok(unk) = CoCreateInstance::<_, windows::core::IUnknown>(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL) else {
+        return;
+    };
+    let raw = unk.as_raw();
+    let vtable = *(raw as *const *const usize);
+    // IPolicyConfig::SetDefaultEndpoint is at vtable index 13 (3 IUnknown + 10 IPolicyConfig methods).
+    let func: extern "system" fn(*mut core::ffi::c_void, PCWSTR, ERole) -> HRESULT =
+        core::mem::transmute(*vtable.add(13));
+    let _ = func(raw, device_id, role);
 }
 
 unsafe fn device_id_string(dev: &IMMDevice) -> Option<String> {
@@ -192,12 +188,10 @@ unsafe fn switch_default_output(enumerator: &IMMDeviceEnumerator) {
     let next_id = &ids[(cur_idx + 1) % ids.len()];
     let wide: Vec<u16> = next_id.encode_utf16().chain(std::iter::once(0)).collect();
 
-    if let Ok(policy) = CoCreateInstance::<_, IPolicyConfig>(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL) {
-        let pcw = PCWSTR(wide.as_ptr());
-        let _ = policy.set_default_endpoint(pcw, eConsole);
-        let _ = policy.set_default_endpoint(pcw, eMultimedia);
-        let _ = policy.set_default_endpoint(pcw, eCommunications);
-    }
+    let pcw = PCWSTR(wide.as_ptr());
+    set_default_endpoint_raw(pcw, eConsole);
+    set_default_endpoint_raw(pcw, eMultimedia);
+    set_default_endpoint_raw(pcw, eCommunications);
 }
 
 fn worker(rx: mpsc::Receiver<VolCmd>, wake: fn()) {
